@@ -12,8 +12,23 @@ if (!process.env.DATABASE_URL) {
   throw new Error('DATABASE_URL is not set. Add the Postgres connection string (for example from Neon) to the environment or to .env.');
 }
 
+// Full certificate checking, now and after future pg updates: pg 8 treats sslmode=require as
+// verify-full, but pg 9 will make "require" skip the certificate check. So any SSL mode that would
+// encrypt is turned into an explicit verify-full here (Neon's "?sslmode=require" included).
+// A URL without sslmode, or with sslmode=disable (a local Postgres), is left as it is.
+function strictSsl(url) {
+  let u;
+  try { u = new URL(url); } catch { return url; }
+  const mode = u.searchParams.get('sslmode');
+  if (['prefer', 'require', 'verify-ca'].includes(mode)) {
+    u.searchParams.set('sslmode', 'verify-full');
+    u.searchParams.delete('uselibpqcompat');
+  }
+  return u.toString();
+}
+
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
+  connectionString: strictSsl(process.env.DATABASE_URL),
   max: Number(process.env.PG_POOL_MAX) || (process.env.VERCEL ? 3 : 10),
   idleTimeoutMillis: 10_000,
   connectionTimeoutMillis: 10_000,
@@ -71,4 +86,4 @@ const currentVersion = async () => {
   return r.is_called ? Number(r.last_value) : 0;
 };
 
-module.exports = { pool, db, log, bumpVersion, currentVersion };
+module.exports = { pool, db, log, bumpVersion, currentVersion, strictSsl };

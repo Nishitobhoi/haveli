@@ -10,7 +10,8 @@
     "db:setup": "node scripts/db-setup.js",
     "db:export": "node scripts/export.js",
     "db:restore": "node scripts/restore.js",
-    "db:import-sqlite": "node --experimental-sqlite --disable-warning=ExperimentalWarning scripts/import-sqlite.js"
+    "db:import-sqlite": "node --experimental-sqlite --disable-warning=ExperimentalWarning scripts/import-sqlite.js",
+    "admin:reset-password": "node scripts/reset-password.js"
   },
   "engines": {
     "node": ">=22.13 <25"

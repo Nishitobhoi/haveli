@@ -46,6 +46,20 @@ All scripts use `DATABASE_URL` from the environment or `.env`.
 | `npm run db:restore -- file.json` | Loads a data copy into an **empty** database. Keeps every id, then checks row counts and money totals. If anything does not match, nothing is saved. |
 | `npm run db:restore -- file.json --replace` | Same, but first deletes everything in the target database. Use with care. |
 | `npm run db:import-sqlite -- data/paneli-haveli.db` | One-time move from the old SQLite file. Opens the file read-only, keeps ids, checks counts and money totals. |
+| `npm run admin:reset-password` | Sets a new password for any login, for example a forgotten admin password. See below. |
+| `bash scripts/neon-setup.sh` | First-time Neon setup on a Mac. See "Deploy on Vercel with Neon". |
+
+### Forgot the admin password?
+
+An admin can reset any other login from **Logins → Reset password**. If the only admin password is forgotten, reset it from your computer:
+
+1. Open Terminal and go to the project folder: `cd ~/Desktop/"paneli haveli"`
+2. Make sure `.env` has the live `DATABASE_URL` (the Neon setup script puts it there).
+3. Run `npm run admin:reset-password`
+4. Type the username (for example `admin`), then the new password twice. The password is not shown while you type. It must be at least 8 characters.
+5. Sign in on the website with the new password.
+
+Only the password hash is saved, and the reset is written to the Activity Log.
 
 To restore after a problem: create a new empty Neon database (or branch), run `npm run db:restore -- your-copy.json` with `DATABASE_URL` pointing at it, check the app against it, then point the Vercel `DATABASE_URL` at it.
 
@@ -69,7 +83,7 @@ Keep `NODE_ENV=development` in your local `.env`. With `production`, login cooki
 One Vercel project serves the website, the software and the API. `server.js` is the entry file; Vercel runs the Express app as one function and serves `public/` from its CDN. `vercel.json` adds the PDF fonts and the 404 page to the function.
 
 1. **Neon**: create a project and a database. Copy the **pooled** connection string (Dashboard → Connect → "Pooled connection"; the host contains `-pooler`).
-2. **Tables and data**, from your computer, with `DATABASE_URL` set to the Neon string (for example in a temporary `.env`, never committed):
+2. **Tables and data**, from your computer. Easiest on a Mac: run `bash scripts/neon-setup.sh`. It asks for the Neon string (hidden while you paste), keeps a copy of any existing `.env` before writing a new one, makes a `JWT_SECRET`, checks the connection, moves the old data in from a copy of the SQLite file, and copies `DATABASE_URL` and `JWT_SECRET` to the clipboard one by one for Vercel. `.env` is never committed. Or do it by hand, with `DATABASE_URL` set to the Neon string:
    - Moving the old data: `npm run db:import-sqlite -- path/to/paneli-haveli.db` (this also creates the tables and brings the old logins).
    - Or starting fresh: `npm run db:setup` with `ADMIN_USERNAME` and `ADMIN_PASSWORD` set.
 3. **Vercel**: import the GitHub repository as a new project (framework preset: Express or Other). Under **Settings → Environment Variables** add:

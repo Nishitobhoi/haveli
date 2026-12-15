@@ -35,6 +35,12 @@ const app = express();
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
 app.use(express.json({ limit: '1mb' }));
+// A request without a JSON object body (no body, another content type, a list) gets an empty object,
+// so every route answers with its own clear "required" message instead of crashing.
+app.use((req, res, next) => {
+  if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) req.body = {};
+  next();
+});
 app.use(cookieParser());
 app.use((req, res, next) => {
   res.set({
@@ -163,6 +169,7 @@ app.patch('/api/users/:id', adminOnly, async (req, res) => {
       await tx.run('UPDATE users SET password_hash = ? WHERE id = ?', await bcrypt.hash(String(req.body.password), 12), u.id);
       changes.push('password reset');
     }
+    if (!changes.length) throw new UserError('Nothing to change.');
     await log(tx, req.user, `updated login "${u.username}" (${changes.join(', ')})`, 'user', u.id);
     return { ok: true };
   });
