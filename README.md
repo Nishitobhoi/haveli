@@ -1,6 +1,6 @@
 # Paneli Haveli
 
-The public website and the seva records software for Paneli Haveli, Moti Paneli. Both run from one Node.js server, so they go live together.
+The public website and the seva records software for Paneli Haveli, Moti Paneli. Both run from one Node.js (Express) app with a Postgres database, so they go live together.
 
 - `/` is the public website.
 - `/login` is the sign-in page for Admin and Vaishnav logins.
@@ -24,70 +24,70 @@ The public website and the seva records software for Paneli Haveli, Moti Paneli.
 
 **Delete never destroys data.** A deleted entry is hidden from every list, total and statement, but it stays in the database. An admin can restore it from the Deleted Archive.
 
-## Data safety
+## Live updates
 
-- All data is stored in one SQLite database file (`data/paneli-haveli.db`). Every save is flushed to disk before it is confirmed.
-- A full backup is made automatically every day in `backups/`. Daily backups are kept for 60 days, and the first backup of every month is kept forever.
-- Admins can download a full backup from **My Account**. Keep a regular copy off the server as well, for example in Google Drive.
+When anyone adds, edits, deletes or restores a record, every other open dashboard shows it within about 5 seconds, without a page refresh. An open dashboard asks the server for a small change number every 5 seconds, only while its tab is visible, and reloads its data only when that number has changed. Filters, the page number and the scroll position stay as they were. A page is never reloaded while a drawer is open or while someone is typing in a form; it catches up as soon as they are done.
+
+## Data and data safety
+
+- All data is stored in a Postgres database (Neon when live). The server itself never writes files.
+- **Delete never destroys data**: deleted items stay in the database and can be restored from the Deleted Archive.
+- **There are no automatic copies made by this software.** An admin can download a full copy from **My Account → Data copy → Download full data**. The file holds every table, deleted items included, plus logins and bank details, so keep it private. Download one regularly (for example at the end of every month) and keep it somewhere safe, such as Google Drive.
+- Neon may keep its own restore history depending on your Neon plan. Check your Neon project settings; do not rely on it instead of your own copies.
+
+### Data scripts
+
+All scripts use `DATABASE_URL` from the environment or `.env`.
+
+| Command | What it does |
+|---|---|
+| `npm run db:setup` | Creates the tables and, if there are no logins yet, the first admin. Safe to run again: it never changes existing data. |
+| `npm run db:export -- file.json` | Saves a full data copy to a file on your computer (same format as the download button, no size limit). Never overwrites an existing file. |
+| `npm run db:restore -- file.json` | Loads a data copy into an **empty** database. Keeps every id, then checks row counts and money totals. If anything does not match, nothing is saved. |
+| `npm run db:restore -- file.json --replace` | Same, but first deletes everything in the target database. Use with care. |
+| `npm run db:import-sqlite -- data/paneli-haveli.db` | One-time move from the old SQLite file. Opens the file read-only, keeps ids, checks counts and money totals. |
+
+To restore after a problem: create a new empty Neon database (or branch), run `npm run db:restore -- your-copy.json` with `DATABASE_URL` pointing at it, check the app against it, then point the Vercel `DATABASE_URL` at it.
 
 ## Run locally
 
-Requires Node.js 22.13 or newer (Node 24 LTS recommended).
+Requires Node.js 22.13 or newer (Node 24 LTS recommended) and a Postgres database. Use a local or separate test database, never the live one.
 
 ```bash
 npm install
-cp .env.example .env      # then edit .env
+cp .env.example .env      # then set DATABASE_URL to your test database
+npm run db:setup          # once
 npm start                 # http://localhost:3000
 ```
 
-For local testing, set `NODE_ENV=development` in your local `.env`. With `production`, login cookies are marked secure, and some browsers (Safari) refuse them on `http://localhost`, so signing in fails. The live server must stay on `NODE_ENV=production`.
+Keep `NODE_ENV=development` in your local `.env`. With `production`, login cookies are marked secure, and some browsers (Safari) refuse them on `http://localhost`. Without `JWT_SECRET` locally, a temporary secret is used and sign-ins end when the server restarts.
 
-On the first start (empty database) the server creates the first admin from `ADMIN_USERNAME` and `ADMIN_PASSWORD` in `.env`. If no password is set, it generates a random one and prints it once in the server log. Change it after the first login.
+`db:setup` creates the first admin from `ADMIN_USERNAME` and `ADMIN_PASSWORD`. If no password is set, it generates a random one and prints it once. Change it after the first login.
 
-## Deploy on a VPS (Ubuntu)
+## Deploy on Vercel with Neon
 
-```bash
-# 1. Install Node 24 LTS, PM2 and Nginx
-curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -
-sudo apt install -y nodejs nginx
-sudo npm install -g pm2
+One Vercel project serves the website, the software and the API. `server.js` is the entry file; Vercel runs the Express app as one function and serves `public/` from its CDN. `vercel.json` adds the PDF fonts and the 404 page to the function.
 
-# 2. Copy the project to /opt/paneli-haveli, then:
-cd /opt/paneli-haveli
-npm install --omit=dev
-cp .env.example .env
-nano .env    # set ADMIN_PASSWORD, JWT_SECRET (openssl rand -hex 48), DATA_DIR, BACKUP_DIR
-sudo mkdir -p /var/lib/paneli-haveli && sudo chown $USER /var/lib/paneli-haveli
+1. **Neon**: create a project and a database. Copy the **pooled** connection string (Dashboard → Connect → "Pooled connection"; the host contains `-pooler`).
+2. **Tables and data**, from your computer, with `DATABASE_URL` set to the Neon string (for example in a temporary `.env`, never committed):
+   - Moving the old data: `npm run db:import-sqlite -- path/to/paneli-haveli.db` (this also creates the tables and brings the old logins).
+   - Or starting fresh: `npm run db:setup` with `ADMIN_USERNAME` and `ADMIN_PASSWORD` set.
+3. **Vercel**: import the GitHub repository as a new project (framework preset: Express or Other). Under **Settings → Environment Variables** add:
 
-# 3. Start it and keep it running across reboots
-pm2 start ecosystem.config.cjs
-pm2 save && pm2 startup
-```
+   | Name | Value |
+   |---|---|
+   | `DATABASE_URL` | the Neon pooled connection string |
+   | `JWT_SECRET` | a long random string (`openssl rand -hex 48`) |
+   | `NODE_ENV` | `production` |
 
-Nginx site (`/etc/nginx/sites-available/paneli-haveli`):
+   The app refuses to start on Vercel if `DATABASE_URL` or `JWT_SECRET` is missing, and says which one.
+4. Deploy, then check `/`, `/login`, `/app`, a wrong address (404 page) and a statement PDF.
 
-```nginx
-server {
-    server_name your-domain.com;
-    location / {
-        proxy_pass http://127.0.0.1:3000;
-        proxy_set_header Host $host;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-    }
-}
-```
+Large downloads: a Vercel function reply is limited in size. If the full data download or an all-time CSV ever becomes too large, use `npm run db:export` from your computer instead.
 
-Enable the site and check the Nginx configuration:
+### Own server instead of Vercel
 
-```bash
-sudo ln -s /etc/nginx/sites-available/paneli-haveli /etc/nginx/sites-enabled/
-sudo nginx -t && sudo systemctl reload nginx
-```
-
-Enable HTTPS with `sudo apt install certbot python3-certbot-nginx && sudo certbot --nginx`. HTTPS is required in production, because login cookies are marked secure.
-
-To update the code later, replace the files and run `pm2 restart paneli-haveli`. The data in `DATA_DIR` is not touched.
+The same code also runs on any server with Node 24: set the same variables in `.env`, run `npm run db:setup` once, then `pm2 start ecosystem.config.cjs` behind Nginx with HTTPS (login cookies are secure in production).
 
 ## 3D haveli model
 
@@ -102,9 +102,15 @@ The website loads `public/models/haveli.glb` with Three.js (stored in `public/ve
 ## Project layout
 
 ```
-server/index.js    API, login, roles, static hosting
-server/db.js       database schema, backups
-server/pdf.js      monthly statement PDF
-public/            website (index.html, login.html, css, js)
+server.js          Vercel entry (exports the app)
+server/app.js      API, login, roles, live-update counter, data download
+server/index.js    local / own-server start (npm start)
+server/db.js       Postgres connection pool, transactions
+server/schema.js   tables (used by db:setup and restore)
+server/dump.js     full data copy and restore checks
+server/pdf.js      monthly statement PDF (Gujarati fonts in server/fonts)
+scripts/           db:setup, db:export, db:restore, db:import-sqlite
+public/            website (index.html, login.html, 404.html, css, js)
 public/app/        the admin and vaishnav software
+vercel.json        Vercel settings
 ```

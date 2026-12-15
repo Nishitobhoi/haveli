@@ -25,6 +25,8 @@ async function api(path, opts = {}) {
   if (o.body && typeof o.body !== 'string') { o.body = JSON.stringify(o.body); o.headers['Content-Type'] = 'application/json'; }
   const r = await fetch('/api' + path, o);
   if (r.status === 401) { location.href = '/login'; throw new Error('Signed out'); }
+  const hv = Number(r.headers.get('X-Data-Version'));
+  if (hv && LIVE.seen !== null && hv === LIVE.seen + 1) LIVE.seen = hv;   // our own save: the page reloads itself
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || 'Request failed');
   return j;
@@ -93,15 +95,63 @@ function parseHash() {
 }
 async function route() {
   closeDrawer();
+  const id = ++LIVE.route; LIVE.refresh = null;
   const { k, arg, q } = parseHash();
   const page = PAGES[k];
   const navItem = NAV.find(n => n.k === k);
   if (!page || (navItem && navItem.admin && !isAdmin()) || (PAGES[k].admin && !isAdmin())) { location.hash = '#/dashboard'; return; }
   $$('#nav a').forEach(a => a.classList.toggle('on', a.dataset.k === (k === 'edit' ? 'donations' : k)));
   $('#page').innerHTML = '<div class="loading">Loading…</div>';
-  try { await page(arg, q); window.scrollTo(0, 0); }
+  try {
+    const reload = await page(arg, q);
+    window.scrollTo(0, 0);
+    if (id === LIVE.route && !NO_LIVE.has(k)) {
+      // Pages with filters return their own loader (keeps filters and page number); others are redrawn.
+      LIVE.refresh = typeof reload === 'function' ? reload : () => redraw(page, arg, q);
+      if (LIVE.latest !== null) LIVE.seen = LIVE.latest;   // just loaded: up to date
+    }
+  }
   catch (e) { $('#page').innerHTML = `<div class="card empty">${esc(e.message)}</div>`; }
 }
+
+// ---------------- live updates ----------------
+// Every few seconds (only while this tab is visible) ask the server for its change counter.
+// When someone else has saved something, reload the open page's data in place — but never while
+// a drawer or form is open or being typed in; then wait and try again on the next tick.
+const LIVE = { seen: null, latest: null, refresh: null, route: 0, busy: false };
+const NO_LIVE = new Set(['new', 'edit', 'settings']);   // whole-page forms: never reloaded under the user
+async function redraw(page, arg, q) {
+  const y = window.scrollY;
+  await page(arg, q);
+  window.scrollTo(0, y);
+}
+function userIsBusy() {
+  if ($('#drawer').classList.contains('on')) return true;
+  const a = document.activeElement;
+  if (a && a.closest('#page') && a.closest('form') && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
+  return $$('#page form').some(f => f.dataset.dirty);
+}
+document.addEventListener('input', e => { const f = e.target.closest && e.target.closest('#page form'); if (f) f.dataset.dirty = '1'; });
+async function poll() {
+  if (document.hidden || !ME || LIVE.busy) return;
+  LIVE.busy = true;
+  try {
+    const r = await fetch('/api/version', { cache: 'no-store' });
+    if (r.status === 401) { location.href = '/login'; return; }
+    if (!r.ok) return;
+    const v = (await r.json()).v;
+    LIVE.latest = v;
+    if (LIVE.seen === null) { LIVE.seen = v; return; }
+    if (v === LIVE.seen || !LIVE.refresh || userIsBusy()) return;
+    const id = LIVE.route;
+    await LIVE.refresh();
+    if (id !== LIVE.route) { route(); return; }   // the user moved to another page meanwhile
+    LIVE.seen = v;
+  } catch { /* offline for a moment: try again on the next tick */ }
+  finally { LIVE.busy = false; }
+}
+setInterval(poll, 5000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
 
 // ---------------- chart: monthly donations vs expenses ----------------
 function monthChart(el, months, { showExpenses = true, height = 260 } = {}) {
@@ -287,6 +337,7 @@ PAGES.donations = async (arg, q) => {
   $('#fclear').onclick = () => { location.hash = '#/donations'; if (parseHash().k === 'donations') route(); };
   if ($('#csv')) $('#csv').onclick = e => { e.preventDefault(); const p = new URLSearchParams(Object.entries(st).filter(([k, v]) => v && k !== 'page')); location.href = '/api/export/donations.csv?' + p; };
   await load();
+  return load;
 };
 
 async function showDonation(id) {
@@ -447,6 +498,7 @@ PAGES.places = async (arg, q) => {
   $('#pf').onchange = e => { st.from = e.target.value; load(); };
   $('#pt').onchange = e => { st.to = e.target.value; load(); };
   await load();
+  return load;
 };
 
 // ----- accounts
@@ -465,6 +517,7 @@ PAGES.accounts = async (arg, q) => {
   $('#addAcc').onclick = () => accountForm(null, load);
   await load();
   if (q.open) showAccount(q.open, load);
+  return load;
 };
 async function showAccount(id, reload) {
   const d = await api('/donors/' + id);
@@ -546,17 +599,19 @@ PAGES.expenses = async () => {
     };
   };
   await load();
+  return load;
 };
 
 // ----- festivals
+let FEST_TAB = 'upcoming';
 PAGES.festivals = async (arg) => {
   if (arg) return festivalDetail(arg);
   head('Festivals', 'The utsav calendar of the haveli', `<button class="btn btn-solid" id="addF">+ Add festivals</button>`);
   const all = await api('/festivals');
   const today = todayISO();
-  let tab = 'upcoming';
-  $('#page').innerHTML = `<div class="filters"><div class="seg" id="ftab"><button data-t="upcoming" class="on">Upcoming</button><button data-t="past">Past</button><button data-t="all">All</button></div></div><div class="tbl-wrap" id="ftbl"></div>`;
+  $('#page').innerHTML = `<div class="filters"><div class="seg" id="ftab">${[['upcoming', 'Upcoming'], ['past', 'Past'], ['all', 'All']].map(([t, n]) => `<button data-t="${t}" class="${FEST_TAB === t ? 'on' : ''}">${n}</button>`).join('')}</div></div><div class="tbl-wrap" id="ftbl"></div>`;
   const render = () => {
+    const tab = FEST_TAB;
     const rows = all.filter(f => tab === 'all' || (tab === 'upcoming' ? (f.end_date || f.date) >= today : (f.end_date || f.date) < today));
     if (tab === 'past') rows.reverse();
     $('#ftbl').innerHTML = rows.length ? `<table><thead><tr><th>Date</th><th>Festival</th><th>Responsibility</th><th>Status</th><th class="r">Budget</th><th class="r">Spent</th><th>Added by</th></tr></thead><tbody>
@@ -567,7 +622,7 @@ PAGES.festivals = async (arg) => {
       </tbody></table>` : `<div class="empty">${tab === 'upcoming' ? 'No upcoming festivals. Add the festivals of the year with “+ Add festivals”.' : 'Nothing here yet.'}</div>`;
     $$('#ftbl tr[data-id]').forEach(tr => tr.onclick = () => location.hash = '#/festivals/' + tr.dataset.id);
   };
-  $$('#ftab button').forEach(b => b.onclick = () => { tab = b.dataset.t; $$('#ftab button').forEach(x => x.classList.toggle('on', x === b)); render(); });
+  $$('#ftab button').forEach(b => b.onclick = () => { FEST_TAB = b.dataset.t; $$('#ftab button').forEach(x => x.classList.toggle('on', x === b)); render(); });
   render();
   $('#addF').onclick = () => {
     const rowHtml = () => `<div class="fields frow" style="grid-template-columns:1.4fr 1fr 1fr 32px;align-items:end;padding-bottom:10px;border-bottom:1px solid var(--line)">
@@ -656,12 +711,15 @@ PAGES.statements = async () => {
         <button class="btn btn-solid" id="rdl" style="margin-bottom:2px">PDF</button><button class="btn btn-ghost" id="rcsv" style="margin-bottom:2px">Excel (CSV)</button></div>
         <p class="muted" style="font-size:13px;margin-top:12px">Use for a quarter, a financial year (1 Apr – 31 Mar) or any other period. CSV opens in Excel.</p></div>
     </div>
-    <div class="card"><div class="card-h"><h2>Recent months</h2><span class="mono">One click download</span></div><div class="tbl-wrap"><table><thead><tr><th>Month</th><th class="r">Entries</th><th class="r">Received</th><th class="r">Expenses</th><th class="r"></th></tr></thead><tbody>
-      ${r.months.slice().reverse().map(m => `<tr><td>${monthLabel(m.month)}</td><td class="r num">${m.count}</td><td class="r num"><b>${inr(m.donations)}</b></td><td class="r num">${inr(m.expenses)}</td><td class="r"><a class="btn btn-ghost btn-sm" href="/api/statements/pdf?month=${m.month}">Download PDF</a></td></tr>`).join('')}
-    </tbody></table></div></div>`;
+    <div class="card"><div class="card-h"><h2>Recent months</h2><span class="mono">One click download</span></div><div class="tbl-wrap" id="smonths"></div></div>`;
+  const months = rows => { $('#smonths').innerHTML = `<table><thead><tr><th>Month</th><th class="r">Entries</th><th class="r">Received</th><th class="r">Expenses</th><th class="r"></th></tr></thead><tbody>
+      ${rows.slice().reverse().map(m => `<tr><td>${monthLabel(m.month)}</td><td class="r num">${m.count}</td><td class="r num"><b>${inr(m.donations)}</b></td><td class="r num">${inr(m.expenses)}</td><td class="r"><a class="btn btn-ghost btn-sm" href="/api/statements/pdf?month=${m.month}">Download PDF</a></td></tr>`).join('')}
+    </tbody></table>`; };
+  months(r.months);
   $('#sdl').onclick = () => { const m = $('#sm').value; if (!m) return toast('Choose a month', true); location.href = `/api/statements/pdf?month=${m}${$('#sx').checked ? '' : '&expenses=0'}`; };
   $('#rdl').onclick = () => { if (!$('#rf').value || !$('#rt').value) return toast('Choose both dates', true); location.href = `/api/statements/pdf?from=${$('#rf').value}&to=${$('#rt').value}`; };
   $('#rcsv').onclick = () => { const p = new URLSearchParams(); if ($('#rf').value) p.set('from', $('#rf').value); if ($('#rt').value) p.set('to', $('#rt').value); location.href = '/api/export/donations.csv?' + p; };
+  return async () => months((await api('/reports/revenue?months=24')).months);
 };
 
 // ----- logins (admin)
@@ -723,20 +781,15 @@ PAGES.settings = async () => {
       <label class="fld"><span>New password</span><input class="inp" type="password" name="next" autocomplete="new-password"><small>At least 8 characters.</small></label>
       <label class="fld"><span>Repeat new password</span><input class="inp" type="password" name="again" autocomplete="new-password"></label>
       <p class="err" id="pwerr"></p><button class="btn btn-solid" style="justify-self:start">Update password</button></form></div>
-    ${isAdmin() ? `<div class="card"><div class="card-h"><h2>Backups</h2><span class="mono">Data safety</span></div>
-      <p class="muted" style="font-size:13.5px;margin-bottom:12px">A full copy of all data is saved automatically every day. Daily copies are kept for 60 days and the first copy of every month is kept forever. Download a copy regularly and keep it somewhere safe (e.g. Google Drive).</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"><a class="btn btn-accent" href="/api/backups/download">Download full backup</a><button class="btn btn-ghost" id="bk">Create backup now</button></div>
-      <div class="tbl-wrap" id="bks"></div></div>` : ''}</div>`;
+    ${isAdmin() ? `<div class="card"><div class="card-h"><h2>Data copy</h2><span class="mono">Data safety</span></div>
+      <p class="muted" style="font-size:13.5px;margin-bottom:12px">Download one file with all the data: every entry, account, festival, expense, login and the activity log, deleted items included. This software does not make copies by itself, so download one regularly (for example at the end of every month) and keep it somewhere safe, such as Google Drive.</p>
+      <p class="muted" style="font-size:13.5px;margin-bottom:14px">The file holds bank details and sign-in data: keep it private. It can be loaded back into an empty database with the restore steps in the README.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-accent" href="/api/export/all.json">Download full data</a></div></div>` : ''}</div>`;
   $('#pw').onsubmit = async e => {
     e.preventDefault(); const b = formData(e.target);
     if (b.next !== b.again) { $('#pwerr').textContent = 'The new passwords do not match.'; return; }
     try { await api('/auth/password', { method: 'POST', body: b }); toast('Password updated'); e.target.reset(); $('#pwerr').textContent = ''; } catch (x) { $('#pwerr').textContent = x.message; }
   };
-  if (isAdmin()) {
-    const lb = async () => { const f = await api('/backups'); $('#bks').innerHTML = f.length ? `<table><thead><tr><th>Backup</th><th class="r">Size</th></tr></thead><tbody>${f.slice(0, 15).map(x => `<tr><td class="num" style="font-size:12.5px">${esc(x.file)}</td><td class="r num">${(x.size / 1024).toFixed(0)} KB</td></tr>`).join('')}</tbody></table>` : '<div class="empty">No backups yet.</div>'; };
-    $('#bk').onclick = async () => { try { await api('/backups', { method: 'POST' }); toast('Backup created'); lb(); } catch (e) { toast(e.message, true); } };
-    lb();
-  }
 };
 
 // ---------------- boot ----------------
