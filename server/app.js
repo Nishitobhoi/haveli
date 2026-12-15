@@ -572,7 +572,7 @@ app.get('/api/statements/pdf', adminOnly, async (req, res) => {
   await log(db, req.user, `downloaded statement ${from} to ${to}`, 'statement');
   const fname = `Paneli-Haveli-Statement-${req.query.month || from + '_' + to}.pdf`;
   res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="${fname}"` });
-  monthlyStatementPdf(res, { from, to, label: label || `${from} to ${to}`, donations, expenses, generatedBy: req.user.name });
+  await monthlyStatementPdf(res, { from, to, label: label || `${from} to ${to}`, donations, expenses, generatedBy: req.user.name });
 });
 
 app.get('/api/export/donations.csv', adminOnly, async (req, res) => {
@@ -638,16 +638,21 @@ app.use('/api', (req, res) => bad(res, 'Not found.', 404));
 app.use(express.static(PUBLIC, { extensions: ['html'], maxAge: PROD ? '1h' : 0 }));
 // Pages the app itself must answer (read once at start; included in the Vercel function by vercel.json).
 const page = (file, fallback) => { try { return fs.readFileSync(path.join(PUBLIC, file), 'utf8'); } catch { return fallback; } };
+// On Vercel "/" and "/app/" can reach this function, where express.static does nothing.
+const INDEX_HTML = page('index.html', null);
 const APP_HTML = page('app/index.html', null);
 const NOT_FOUND = page('404.html', '<!DOCTYPE html><meta charset="utf-8"><title>Page not found — Paneli Haveli</title><h1>Page not found</h1><p><a href="/">Go to the website</a></p>');
-app.get('/app', (req, res) => res.redirect(302, '/app/'));
-app.get('/app/{*rest}', (req, res) => APP_HTML ? res.type('html').send(APP_HTML) : res.redirect(302, '/login'));
+const sendPage = html => (req, res, next) => html ? res.type('html').send(html) : next();
+app.get('/', sendPage(INDEX_HTML));
+// "/app" also matches "/app/", so no redirect here: both get the app page (its links are absolute).
+app.get(['/app', '/app/{*rest}'], sendPage(APP_HTML));
 app.use((req, res) => res.status(404).type('html').send(NOT_FOUND));
 
 // ---------------- errors ----------------
 // Database errors become clear messages; the technical detail goes to the server log only.
 app.use((err, req, res, next) => {
   if (res.headersSent) { console.error(err); return res.end(); }
+  res.removeHeader('Content-Disposition');   // an error must not arrive as a "download" (e.g. a PDF that failed)
   if (err instanceof UserError) return bad(res, err.message, err.cause === 404 ? 404 : 400);
   if (err.type === 'entity.parse.failed' || err.type === 'entity.too.large') return bad(res, 'The request could not be read.', err.status || 400);
   switch (err.code) {

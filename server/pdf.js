@@ -1,6 +1,10 @@
 'use strict';
 const path = require('path');
-const PDFDocument = require('pdfkit');
+
+// pdfkit is loaded only when a PDF is made, as an ES module: its font library (fontkit) is ES-module only,
+// and require() of it fails on Vercel's Node. The literal import('pdfkit') lets Vercel include it in the bundle.
+let pdfkit;
+const loadPdfkit = async () => (pdfkit ??= (await import('pdfkit')).default);
 
 const INK = '#141311', MUTED = '#6b675f', LINE = '#d9d4c7', ACCENT = '#c8341b', ZEBRA = '#f6f3ec';
 const inr = n => 'Rs. ' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -54,7 +58,8 @@ function mixedText(doc, text, x, y, { width, align = 'left', bold = false, size 
  * Bank-statement style PDF: header, summary, a full ledger of every entry with a running total,
  * a place-wise summary and the period's expenses. Landscape A4, header repeated on every page.
  */
-function monthlyStatementPdf(stream, { from, to, label, donations, expenses, generatedBy }) {
+async function monthlyStatementPdf(stream, { from, to, label, donations, expenses, generatedBy }) {
+  const PDFDocument = await loadPdfkit();
   const doc = new PDFDocument({ size: 'A4', layout: 'landscape', margin: 36, bufferPages: true,
     info: { Title: `Paneli Haveli — Statement ${label}`, Author: 'Paneli Haveli' } });
   doc.registerFont('Guj', path.join(FONT_DIR, 'NotoSansGujarati-Regular.ttf'));

@@ -3,7 +3,10 @@
   "cleanUrls": true,
   "functions": {
     "server.js": {
-      "includeFiles": "{server/fonts/**,public/404.html,public/app/index.html,node_modules/pdfkit/js/standard-fonts/**,node_modules/pdfkit/js/data/**}"
+      "includeFiles": "{server/fonts/**,public/index.html,public/404.html,public/app/index.html,node_modules/pdfkit/js/standard-fonts/**,node_modules/pdfkit/js/data/**}"
     }
-  }
+  },
+  "regions": [
+    "sin1"
+  ]
 }
