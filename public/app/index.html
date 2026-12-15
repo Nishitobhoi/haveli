@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paneli Haveli — Seva Records</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#141311">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23141311'/%3E%3Cpath d='M12 4C9 7 9 12 12 16C15 12 15 7 12 4Z M12 16C8 15 4.5 12 3.5 8.5C7 8.5 10 10.5 12 16Z M12 16C16 15 19.5 12 20.5 8.5C17 8.5 14 10.5 12 16Z' fill='%23c8341b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app/app.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="side" id="side">
+    <a href="/" class="brand" title="Open website"><svg viewBox="0 0 24 24"><path d="M12 4C9 7 9 12 12 16C15 12 15 7 12 4Z M12 16C8 15 4.5 12 3.5 8.5C7 8.5 10 10.5 12 16Z M12 16C16 15 19.5 12 20.5 8.5C17 8.5 14 10.5 12 16Z" fill="currentColor"/><path d="M5 19H19" stroke="currentColor" stroke-width="1.5"/></svg>Paneli Haveli</a>
+    <p class="role-tag mono" id="roleTag"></p>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot">
+      <div class="me"><span class="avatar" id="av"></span><div><b id="meName"></b><small id="meUser"></small></div></div>
+      <button class="logout" id="logout" title="Sign out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H6.5A1.5 1.5 0 0 0 5 5.5v13A1.5 1.5 0 0 0 6.5 20H14"/><path d="M10 12h10M16.5 8.5 20 12l-3.5 3.5"/></svg><span>Sign out</span></button>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <div style="display:flex;gap:12px;align-items:center">
+        <button class="burger" id="burger" aria-label="Open menu">☰</button>
+        <div><p class="crumb mono" id="crumb"></p><h1 id="title">Loading</h1></div>
+      </div>
+      <div class="top-actions" id="actions"></div>
+    </header>
+    <section class="page" id="page"><div class="loading">Loading…</div></section>
+  </div>
+</div>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-modal="true" role="dialog"><div class="drawer-h"><h2 id="dTitle"></h2><button class="x" id="dClose" aria-label="Close">✕</button></div><div class="drawer-b" id="dBody"></div></aside>
+<div class="toast" id="toast" role="status"></div>
+<script src="/app/app.js"></script>
+</body>
+</html>

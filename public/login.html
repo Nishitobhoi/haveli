@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Login — Paneli Haveli</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#141311">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23141311'/%3E%3Cpath d='M12 4C9 7 9 12 12 16C15 12 15 7 12 4Z M12 16C8 15 4.5 12 3.5 8.5C7 8.5 10 10.5 12 16Z M12 16C16 15 19.5 12 20.5 8.5C17 8.5 14 10.5 12 16Z' fill='%23c8341b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css">
+<style>
+  body{min-height:100svh;display:grid;grid-template-columns:1.1fr 1fr}
+  .side{background:var(--ink);color:var(--paper);padding:28px var(--gutter);display:flex;flex-direction:column;position:relative;overflow:hidden}
+  .side .glow{position:absolute;width:70vmin;height:70vmin;border-radius:50%;right:-18vmin;bottom:-18vmin;background:radial-gradient(circle,rgba(200,52,27,.85),rgba(200,52,27,0) 65%)}
+  .side h1{margin-top:auto;font-size:clamp(4rem,2rem + 8vw,10.5rem);position:relative}
+  .side h1 span{color:var(--accent)}
+  .side p{position:relative;color:#cfc9bc;max-width:36ch;margin-top:1.2rem}
+  .side .mono{color:#9b968b;position:relative}
+  .form-side{display:flex;flex-direction:column;justify-content:center;padding:28px var(--gutter);max-width:560px;width:100%;margin-inline:auto}
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:auto;padding-bottom:3rem}
+  .top a.mono{color:var(--muted)} .top a.mono:hover{color:var(--ink)}
+  form{display:grid;gap:1.1rem;margin-bottom:auto}
+  form h2{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:clamp(2.6rem,2rem + 2vw,4rem);line-height:.92}
+  form .sub{color:var(--muted);margin-bottom:.6rem}
+  label{display:grid;gap:.45rem;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  input{font:inherit;font-family:var(--body);font-size:17px;letter-spacing:0;text-transform:none;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--ink);padding:.7rem 0;border-radius:0}
+  input:focus{outline:none;border-bottom-color:var(--accent);box-shadow:0 1px 0 var(--accent)}
+  .err{color:var(--accent);font-size:14px;min-height:1.2em}
+  form .btn{justify-content:center;padding:1rem;font-size:15px;margin-top:.4rem}
+  .roles{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:rgba(255,255,255,.4)}
+  .roles button{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:.5rem 1rem;color:var(--muted);transition:background .25s,color .25s}
+  .roles button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+  @media (max-width:860px){body{grid-template-columns:1fr}.side{min-height:38svh}.side h1{font-size:clamp(3.4rem,14vw,6rem)}}
+</style>
+</head>
+<body>
+  <aside class="side">
+    <div class="glow"></div>
+    <a href="/" class="logo" style="position:relative"><svg viewBox="0 0 24 24" width="30" height="30" style="color:var(--accent)"><path d="M12 4C9 7 9 12 12 16C15 12 15 7 12 4Z M12 16C8 15 4.5 12 3.5 8.5C7 8.5 10 10.5 12 16Z M12 16C16 15 19.5 12 20.5 8.5C17 8.5 14 10.5 12 16Z" fill="currentColor"/><path d="M5 19H19" stroke="currentColor" stroke-width="1.5"/></svg>Paneli Haveli</a>
+    <h1 class="display">Jai Shri<br><span>Krishna.</span></h1>
+    <p>Sign in to the seva records of Paneli Haveli — entries, accounts, festivals and history.</p>
+    <span class="mono" style="margin-top:2rem">Moti Paneli · Pushtimarg</span>
+  </aside>
+  <main class="form-side">
+    <div class="top"><div class="roles" role="group" aria-label="Login as"><button type="button" data-role="admin" aria-pressed="false">Admin</button><button type="button" data-role="vaishnav" aria-pressed="true">Vaishnav</button></div><a href="/" class="mono">← Back to site</a></div>
+    <form id="f" novalidate>
+      <h2 id="fTitle">Vaishnav<br>sign in</h2>
+      <p class="sub" id="fSub">Use the username and password given to you by the haveli administration.</p>
+      <label>Username<input name="username" autocomplete="username" required autofocus></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+      <p class="err" id="err" role="alert"></p>
+      <button class="btn btn-solid" type="submit">Sign in <span class="arr">→</span></button>
+    </form>
+  </main>
+<script>
+const SUB = { admin: 'For the haveli administration — full access to entries, revenue, statements and logins.',
+  vaishnav: 'Use the username and password given to you by the haveli administration.' };
+const asParam = new URLSearchParams(location.search).get('as');
+let role = (asParam || localStorage.getItem('ph_role')) === 'admin' ? 'admin' : 'vaishnav';
+function setRole(r) {
+  role = r;
+  localStorage.setItem('ph_role', r);
+  document.querySelectorAll('[data-role]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.role === r)));
+  document.getElementById('fTitle').innerHTML = (r === 'admin' ? 'Admin' : 'Vaishnav') + '<br>sign in';
+  document.getElementById('fSub').textContent = SUB[r];
+  document.getElementById('err').textContent = '';
+  history.replaceState(null, '', '/login?as=' + r);
+}
+document.querySelectorAll('[data-role]').forEach(b => b.addEventListener('click', () => setRole(b.dataset.role)));
+setRole(role);
+document.getElementById('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target, err = document.getElementById('err'), btn = f.querySelector('button');
+  err.textContent = '';
+  if (!f.username.value.trim() || !f.password.value) { err.textContent = 'Enter your username and password.'; return; }
+  btn.disabled = true; btn.firstChild.textContent = 'Signing in… ';
+  try {
+    const r = await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: f.username.value.trim(), password: f.password.value, role }) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || 'Could not sign in.');
+    sessionStorage.setItem('ph_gate', 'fresh');
+    location.replace('/app/');
+  } catch (x) { err.textContent = x.message; btn.disabled = false; btn.firstChild.textContent = 'Sign in '; }
+});
+</script>
+</body>
+</html>

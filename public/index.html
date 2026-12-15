@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paneli Haveli — A Pushtimarg Haveli at Moti Paneli</title>
+<meta name="description" content="Paneli Haveli, Moti Paneli — a Pushtimarg haveli of the Fifth House, under the divine shelter of Go. Shri Pranaykumarji Maharaj and Go. Shri Vrajraykumarji Mahoday.">
+<meta name="theme-color" content="#141311">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23141311'/%3E%3Cpath d='M12 4C9 7 9 12 12 16C15 12 15 7 12 4Z M12 16C8 15 4.5 12 3.5 8.5C7 8.5 10 10.5 12 16Z M12 16C16 15 19.5 12 20.5 8.5C17 8.5 14 10.5 12 16Z' fill='%23c8341b'/%3E%3Cpath d='M5 19H19' stroke='%23f2efe8' stroke-width='1.5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="modulepreload" href="/vendor/three/three.module.js">
+<script type="importmap">{"imports":{"three":"/vendor/three/three.module.js","three/addons/":"/vendor/three/addons/"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="lotus" viewBox="0 0 24 24"><path d="M12 4C9 7 9 12 12 16C15 12 15 7 12 4Z M12 16C8 15 4.5 12 3.5 8.5C7 8.5 10 10.5 12 16Z M12 16C16 15 19.5 12 20.5 8.5C17 8.5 14 10.5 12 16Z" fill="currentColor"/><path d="M5 19H19" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="arch" viewBox="0 0 24 24"><path d="M5 21V11C5 7 8 4 12 3C16 4 19 7 19 11V21" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 21V13C9 11 10.5 9.6 12 9C13.5 9.6 15 11 15 13V21" fill="currentColor"/></symbol>
+  <symbol id="diya" viewBox="0 0 24 24"><path d="M3 13C6 19 18 19 21 13Z" fill="currentColor"/><path d="M12 3C10 6.5 10 9.5 12 11C14 9.5 14 6.5 12 3Z" fill="currentColor"/></symbol>
+</svg>
+
+<header class="hdr" id="hdr">
+  <a href="#top" class="logo" aria-label="Paneli Haveli home"><svg style="color:var(--accent)"><use href="#lotus"/></svg>Paneli Haveli</a>
+  <nav class="nav" aria-label="Primary">
+    <a href="#haveli"><span>01</span>Haveli</a>
+    <a href="#lineage"><span>02</span>Lineage</a>
+    <a href="#principles"><span>03</span>Principles</a>
+    <a href="#seva"><span>04</span>Seva</a>
+    <a href="#utsav"><span>05</span>Utsav</a>
+  </nav>
+  <div class="hdr-right">
+    <div class="login-dd" id="loginDd">
+      <button class="btn btn-solid" id="loginBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="loginMenu">Login <span class="arr dd-arr">↓</span></button>
+      <div class="dd-menu" id="loginMenu" role="menu">
+        <a href="/login?as=admin" role="menuitem"><span class="mono">01</span><span><b>Admin</b><small>Full access to the software</small></span><span class="arr">→</span></a>
+        <a href="/login?as=vaishnav" role="menuitem"><span class="mono">02</span><span><b>Vaishnav</b><small>Entries, accounts &amp; festivals</small></span><span class="arr">→</span></a>
+      </div>
+    </div>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="overlay">Menu</button>
+  </div>
+</header>
+
+<div class="overlay" id="overlay" aria-hidden="true">
+  <div class="overlay-top">
+    <span class="logo"><svg style="color:var(--accent)"><use href="#lotus"/></svg>Paneli Haveli</span>
+    <button class="menu-btn" style="display:block" id="menuClose">Close</button>
+  </div>
+  <nav aria-label="Mobile">
+    <a href="#haveli">Haveli <span>01</span></a>
+    <a href="#lineage">Lineage <span>02</span></a>
+    <a href="#principles">Principles <span>03</span></a>
+    <a href="#seva">Seva <span>04</span></a>
+    <a href="#utsav">Utsav <span>05</span></a>
+  </nav>
+  <div class="ov-login"><span class="mono">Login as</span><a href="/login?as=admin" class="btn">Admin <span class="arr">→</span></a><a href="/login?as=vaishnav" class="btn">Vaishnav <span class="arr">→</span></a></div>
+</div>
+
+<main id="main">
+<!-- ================= HERO ================= -->
+<div class="hero-pin no3d" id="heroPin">
+<section class="hero wrap" id="top">
+  <div class="hero-top">
+    <span class="pill"><span class="pulse"></span>The haveli is being built</span>
+    <span class="clock">Moti Paneli · <b id="clock">--:--:--</b> IST</span>
+  </div>
+
+  <div class="hero-main">
+    <div>
+      <p class="hero-role">a pushtimarg haveli <i>·</i> of the fifth house</p>
+      <h1 class="display hero-name" aria-label="Paneli Haveli">
+        <span class="line"><span>Paneli</span></span>
+        <span class="line"><span>Haveli</span></span>
+      </h1>
+    </div>
+    <div class="hero-art" id="heroArt" aria-hidden="true">
+      <svg viewBox="0 0 600 700" preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <radialGradient id="glow" cx="50%" cy="38%" r="60%"><stop offset="0" stop-color="#c8341b" stop-opacity=".95"/><stop offset=".55" stop-color="#c8341b" stop-opacity=".18"/><stop offset="1" stop-color="#141311" stop-opacity="0"/></radialGradient>
+          <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3a13a" stop-opacity=".25"/><stop offset="1" stop-color="#141311" stop-opacity="0"/></linearGradient>
+        </defs>
+        <rect width="600" height="700" fill="#141311"/>
+        <circle cx="300" cy="250" r="260" fill="url(#glow)"/>
+        <g fill="#f2efe8" opacity=".55">
+          <circle cx="70" cy="90" r="1.4"/><circle cx="140" cy="40" r="1"/><circle cx="520" cy="70" r="1.4"/><circle cx="460" cy="130" r="1"/><circle cx="560" cy="200" r="1.2"/><circle cx="40" cy="220" r="1"/><circle cx="210" cy="110" r="1"/><circle cx="395" cy="40" r="1.2"/>
+        </g>
+        <g fill="none" stroke="#f2efe8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+          <!-- flag -->
+          <path d="M300 178V128"/><path d="M300 130L344 142L300 156Z" fill="#c8341b" stroke="#c8341b"/>
+          <!-- central chhatri -->
+          <path d="M246 252Q300 150 354 252" fill="#141311"/><path d="M240 252H360"/><path d="M252 252V300M348 252V300M284 252V300M316 252V300"/>
+          <!-- side chhatris -->
+          <path d="M112 272Q150 212 188 272" fill="#141311"/><path d="M106 272H194"/><path d="M118 272V300M182 272V300M150 272V300M150 236V214"/>
+          <path d="M412 272Q450 212 488 272" fill="#141311"/><path d="M406 272H494"/><path d="M418 272V300M482 272V300M450 272V300M450 236V214"/>
+          <!-- body -->
+          <path d="M80 300H520V640H80Z" fill="#1b1a17"/>
+          <path d="M80 312H520M80 362H520M80 520H520"/>
+          <path d="M80 300V292H520V300" />
+          <g stroke-width="1.5"><path d="M95 292V284H110V292M130 292V284H145V292M165 292V284H180V292M200 292V284H215V292M385 292V284H400V292M420 292V284H435V292M455 292V284H470V292M490 292V284H505V292"/></g>
+          <!-- jharokhas -->
+          <path d="M120 470V420Q155 368 190 420V470Z" fill="#26241f"/><path d="M108 470H202M116 470L124 486M196 470L188 486M155 386V470"/>
+          <path d="M410 470V420Q445 368 480 420V470Z" fill="#26241f"/><path d="M398 470H492M406 470L414 486M486 470L478 486M445 386V470"/>
+          <!-- small windows -->
+          <path d="M128 610V572Q148 546 168 572V610ZM432 610V572Q452 546 472 572V610Z" fill="#26241f"/>
+          <!-- gate -->
+          <path d="M226 640V476A24 24 0 0 1 248 444A26 26 0 0 1 276 414A30 30 0 0 1 324 414A26 26 0 0 1 352 444A24 24 0 0 1 374 476V640Z" fill="#c8341b" stroke="#f2efe8"/>
+          <path d="M300 418V640" stroke="#141311" stroke-width="2.5"/>
+          <g fill="#141311" stroke="none"><circle cx="270" cy="500" r="3"/><circle cx="270" cy="540" r="3"/><circle cx="270" cy="580" r="3"/><circle cx="330" cy="500" r="3"/><circle cx="330" cy="540" r="3"/><circle cx="330" cy="580" r="3"/></g>
+          <path d="M214 400H386"/><path d="M220 400V392H380V400"/>
+          <!-- toran -->
+          <path d="M232 408Q248 420 264 408Q280 420 296 408Q312 420 328 408Q344 420 360 408" stroke="#e3a13a"/>
+          <!-- steps -->
+          <path d="M60 640H540M44 660H556M28 680H572"/>
+        </g>
+        <rect y="640" width="600" height="60" fill="url(#ground)"/>
+      </svg>
+      <span class="tag mono">Moti Paneli · Gujarat</span>
+    </div>
+  </div>
+
+  <div class="hero-meta">
+    <div><span class="mono">Under the shelter of</span><p>Go. Shri Pranaykumarji Maharaj</p></div>
+    <div><span class="mono">&amp;</span><p>Go. Shri Vrajraykumarji Mahoday</p></div>
+    <div><span class="mono">Sampradaya</span><p>Pushtimarg · Shuddhadvaita<br>Fifth House (Pancham Grih)</p></div>
+    <div><a href="#haveli" class="btn btn-ghost">Enter the haveli <span class="arr">↓</span></a></div>
+  </div>
+
+  <!-- 3D stage: grows from the hero image to the full screen, then turns the haveli 360° with scroll -->
+  <div class="stage" id="stage" aria-hidden="true">
+    <canvas id="haveli3d"></canvas>
+    <div class="stage-ui" id="stageUi">
+      <span class="mono st-tl">Moti Paneli · Gujarat</span>
+      <span class="mono st-tr"><b id="stDeg">000</b>° &nbsp;/&nbsp; 360° view</span>
+      <h2 class="display st-title">Pushtimargiya Haveli<br><span>Paneli</span></h2>
+      <div class="st-foot"><span class="mono st-hint">Scroll to turn the haveli</span><div class="st-bar"><i id="stBar"></i></div></div>
+    </div>
+  </div>
+</section>
+</div>
+
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <span>Shri Krishna Sharanam Mama</span><span>Pushtimarg</span><span>Shuddhadvaita</span><span>Seva</span><span>Sharanagati</span><span>Moti Paneli</span><span>Jai Shri Krishna</span>
+    <span>Shri Krishna Sharanam Mama</span><span>Pushtimarg</span><span>Shuddhadvaita</span><span>Seva</span><span>Sharanagati</span><span>Moti Paneli</span><span>Jai Shri Krishna</span>
+  </div>
+</div>
+
+<!-- ================= 01 HAVELI ================= -->
+<section class="section wrap" id="haveli">
+  <p class="kicker rv"><b>// 01</b> The Haveli</p>
+  <div class="section-head">
+    <h2 class="h2 rv">A home for<br><em>Shri Thakorji.</em></h2>
+    <p class="rv d1">In the Pushtimarg, the Lord is not worshipped from a distance. He is served — as the beloved child of Vraj — in a home. That home is the haveli.</p>
+  </div>
+  <div class="about-grid">
+    <p class="lead rv">Paneli Haveli is rising at <em>Moti Paneli</em>, a haveli established for the Vaishnavs of the village and the surrounding region, under the divine shelter of Go. Shri Pranaykumarji Maharaj and Go. Shri Vrajraykumarji Mahoday of the Fifth House of the Pushtimarg.</p>
+    <div class="about-body">
+      <p class="rv d1">Every courtyard, doorway and chamber of a haveli is shaped around one purpose: the loving seva of Shri Thakorji through the eight darshans of the day, the turning of the seasons and the great utsavs of the year.</p>
+      <p class="rv d2">Seva here follows the tradition handed down from Shri Vallabhacharya and Shri Gusainji — through raag, bhog and shringar — so that every Vaishnav may take darshan, offer seva and grow in loving devotion.</p>
+      <p class="rv d2">The haveli is being built with the seva of Vaishnavs from Moti Paneli, from across India and from around the world, each contribution a small offering at the lotus feet of the Lord.</p>
+      <p class="rv d3">When complete, it will be a living centre for satsang, kirtan and seva — a place where the Pushtimarg is practised as it has been for more than five centuries.</p>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat rv"><div class="num">1479</div><p>Appearance of Shri Vallabhacharya, who revealed the path of grace</p></div>
+    <div class="stat rv d1"><div class="num">7</div><p>Houses of the Pushtimarg, founded by the seven sons of Shri Gusainji</p></div>
+    <div class="stat rv d2"><div class="num">5<sup>th</sup></div><p>The house under whose shelter Paneli Haveli is established</p></div>
+    <div class="stat rv d3"><div class="num">8</div><p>Darshans in each day of seva, from Mangla to Shayan</p></div>
+  </div>
+</section>
+
+<!-- statement band -->
+<section class="statement wrap" aria-label="Statement">
+  <p class="rv">A haveli is <span class="muted">not a temple.</span> <span class="chip i"><svg style="color:var(--paper)"><use href="#arch"/></svg></span> It is a home <span class="chip"><svg style="color:var(--paper)"><use href="#lotus"/></svg></span> where the Lord is served <span class="muted">with</span> love <span class="chip k"><svg style="color:var(--ink)"><use href="#diya"/></svg></span> <span class="muted">as a</span> beloved child.</p>
+  <div class="sign mono rv d1"><span style="color:var(--accent)">✺</span> The essence of Pushti seva</div>
+</section>
+
+<!-- ================= 02 LINEAGE ================= -->
+<section class="section wrap dark" id="lineage">
+  <p class="kicker rv"><b>// 02</b> Lineage</p>
+  <div class="section-head">
+    <h2 class="h2 rv">An unbroken<br><em>line of grace.</em></h2>
+    <p class="rv d1">The Pushtimarg is carried forward by the descendants of Shri Vallabhacharya, the Goswami acharyas, who hold the seva of the Lord and guide the Vaishnavs who take refuge in Him.</p>
+  </div>
+  <div class="lineage">
+    <ol class="tl">
+      <li class="rv"><span class="mono">1479 — 1531</span><h3>Shri Vallabhacharya</h3><p>Shri Mahaprabhuji revealed the Pushtimarg, the path of grace, and the philosophy of Shuddhadvaita, granting Brahmasambandh to souls who came to Shri Krishna.</p></li>
+      <li class="rv d1"><span class="mono">1516 — 1586</span><h3>Shri Gusainji</h3><p>Shri Vitthalnathji, his son, gave seva its full form — raag, bhog and shringar — and established the eight darshans of the day.</p></li>
+      <li class="rv d2"><span class="mono">Seven sons · Seven houses</span><h3>The Seven Houses</h3><p>Each of the seven sons of Shri Gusainji received a nidhi swaroop and founded a house. Every Goswami family of the sampradaya traces its line to one of them.</p></li>
+      <li class="rv d3 on"><span class="mono">Pancham Grih</span><h3>The Fifth House</h3><p>Paneli Haveli is established within the tradition of the Fifth House, and rests under the shelter of its Goswami acharyas.</p></li>
+    </ol>
+    <div class="gurus">
+      <article class="guru rv">
+        <div class="guru-img"><span class="mono">Goswami</span><svg viewBox="0 0 24 24" style="color:#c8341b"><use href="#lotus"/></svg></div>
+        <div class="guru-body"><span class="mono">Go. Shri</span><h3>Pranaykumarji Maharaj</h3><p>Under whose divine shelter the haveli is established, guiding its seva in the tradition of the Fifth House.</p></div>
+      </article>
+      <article class="guru rv d1">
+        <div class="guru-img"><span class="mono">Goswami</span><svg viewBox="0 0 24 24" style="color:#e3a13a"><use href="#lotus"/></svg></div>
+        <div class="guru-body"><span class="mono">Go. Shri</span><h3>Vrajraykumarji Mahoday</h3><p>Together with whom the haveli was envisioned and brought into being for the Vaishnavs of Moti Paneli and beyond.</p></div>
+      </article>
+      <p class="note rv d2">Paneli Haveli rests under the shelter of the Goswami acharyas: it was brought into being by them, for the Vaishnavs of this land, and its seva is offered in their tradition.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 03 PRINCIPLES ================= -->
+<section class="section wrap" id="principles">
+  <p class="kicker rv"><b>// 03</b> Principles</p>
+  <div class="section-head">
+    <h2 class="h2 rv">The path<br>of <em>grace.</em></h2>
+    <p class="rv d1">The Pushtimarg rests on a few deep truths: the Lord is everything, His grace is everything, and the soul's highest joy is loving seva offered without any desire in return.</p>
+  </div>
+
+  <div class="prin" id="prin">
+    <div class="prin-item open rv">
+      <button class="prin-head" aria-expanded="true"><span class="idx">// 01</span><h3>Shuddhadvaita</h3><span class="plus" aria-hidden="true"></span></button>
+      <div class="prin-body"><div><div class="prin-inner">
+        <p class="lead">Pure non-dualism. Brahman — Shri Krishna — is one, and the world and the souls are His own expression: real, not an illusion, and untouched by Maya.</p>
+        <ol><li>Shri Krishna is the Supreme, Purushottam</li><li>The world is real, His own manifestation</li><li>The soul is an eternal part of the Lord</li><li>Brahman is untouched by Maya — hence "pure"</li></ol>
+      </div></div></div>
+    </div>
+    <div class="prin-item rv">
+      <button class="prin-head" aria-expanded="false"><span class="idx">// 02</span><h3>Pushti — Grace</h3><span class="plus" aria-hidden="true"></span></button>
+      <div class="prin-body"><div><div class="prin-inner">
+        <p class="lead">"Poshanam tad-anugrahah" — nourishment is His grace. The path is called Pushti because the soul is sustained not by its own effort but entirely by the grace of the Lord.</p>
+        <ol><li>Grace, not merit, draws the soul to the Lord</li><li>Love for its own sake — without desire for reward</li><li>Complete reliance on Shri Krishna alone</li></ol>
+      </div></div></div>
+    </div>
+    <div class="prin-item rv">
+      <button class="prin-head" aria-expanded="false"><span class="idx">// 03</span><h3>Seva</h3><span class="plus" aria-hidden="true"></span></button>
+      <div class="prin-body"><div><div class="prin-inner">
+        <p class="lead">Seva is the heart of the Pushtimarg. The Lord is served as a living presence — awakened, adorned, offered bhog and put to rest — with the tender love of Vraj.</p>
+        <ol><li>Tanuja — seva offered with the body</li><li>Vittaja — seva offered with one's wealth</li><li>Manasi — the mind absorbed in the Lord, the fruit of all seva</li></ol>
+      </div></div></div>
+    </div>
+    <div class="prin-item rv">
+      <button class="prin-head" aria-expanded="false"><span class="idx">// 04</span><h3>Brahmasambandh</h3><span class="plus" aria-hidden="true"></span></button>
+      <div class="prin-body"><div><div class="prin-inner">
+        <p class="lead">The sacred initiation by which the soul is united again with the Lord, offering itself and all it holds to Shri Krishna, and becoming eligible for His seva.</p>
+        <ol><li>Received from a Goswami acharya</li><li>Self and possessions offered to the Lord</li><li>Everything thereafter is used as His prasad</li></ol>
+      </div></div></div>
+    </div>
+    <div class="prin-item rv">
+      <button class="prin-head" aria-expanded="false"><span class="idx">// 05</span><h3>Sharanagati</h3><span class="plus" aria-hidden="true"></span></button>
+      <div class="prin-body"><div><div class="prin-inner">
+        <p class="lead">Complete refuge. "Shri Krishna Sharanam Mama" — Shri Krishna is my refuge. The Vaishnav rests in the Lord with trust, in every circumstance of life.</p>
+        <ol><li>The Ashtakshar mantra, the Vaishnav's constant remembrance</li><li>Trust in the Lord in joy and in difficulty</li><li>Freedom from worldly anxiety</li></ol>
+      </div></div></div>
+    </div>
+    <div class="prin-item rv">
+      <button class="prin-head" aria-expanded="false"><span class="idx">// 06</span><h3>Kirtan</h3><span class="plus" aria-hidden="true"></span></button>
+      <div class="prin-body"><div><div class="prin-inner">
+        <p class="lead">Every darshan in the haveli is accompanied by kirtan — the songs of the Ashtachhap poets and others, sung in the raag of the hour and the season.</p>
+        <ol><li>The eight poets of the Ashtachhap, including Surdas</li><li>Raag matched to the time of day and the season</li><li>Kirtan as seva offered through music</li></ol>
+      </div></div></div>
+    </div>
+  </div>
+
+  <div style="margin-top:clamp(4rem,3rem + 4vw,7rem)">
+    <p class="kicker rv"><b>// 03.1</b> Sources of the path</p>
+    <div class="texts" style="margin-top:2rem">
+      <article class="text-card rv"><span class="mono">Granth · 01</span><h3>Shodash Granth</h3><p>Sixteen short treatises by Shri Vallabhacharya that set out the essence of the Pushtimarg for every Vaishnav — refuge, seva and the inner life of devotion.</p></article>
+      <article class="text-card rv d1"><span class="mono">Granth · 02</span><h3>Shri Subodhiniji</h3><p>Shri Vallabhacharya's commentary on the Shrimad Bhagavat, illuminating the leelas of Shri Krishna in the light of the path of grace.</p></article>
+      <article class="text-card rv d2"><span class="mono">Granth · 03</span><h3>Varta Sahitya</h3><p>The life stories of the devoted Vaishnavs of Shri Mahaprabhuji and Shri Gusainji, read in satsang as living examples of Pushti bhakti.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 04 SEVA ================= -->
+<section class="section wrap" id="seva" style="border-top:1px solid var(--line)">
+  <p class="kicker rv"><b>// 04</b> The day of seva</p>
+  <div class="section-head">
+    <h2 class="h2 rv">Eight darshans.<br><em>One day.</em></h2>
+    <p class="rv d1">The day in a haveli follows the day of Shri Krishna in Vraj — from His gentle awakening before dawn to His rest at night. Each darshan is a window into that loving day.</p>
+  </div>
+  <div class="seva">
+    <div class="sky rv" id="sky" aria-hidden="true">
+      <svg viewBox="0 0 600 500" preserveAspectRatio="xMidYMid slice">
+        <path d="M40 400A260 260 0 0 1 560 400" fill="none" stroke="rgba(242,239,232,.18)" stroke-dasharray="3 7"/>
+        <circle class="orb" id="orb" cx="60" cy="380" r="34" fill="#e3a13a"/>
+        <path d="M0 400H600" stroke="rgba(242,239,232,.35)"/>
+        <path d="M0 400H600V500H0Z" fill="rgba(0,0,0,.25)"/>
+        <g fill="none" stroke="rgba(242,239,232,.35)" stroke-width="1.5"><path d="M250 400V350Q300 300 350 350V400"/><path d="M285 330Q300 300 315 330"/></g>
+      </svg>
+      <span class="counter mono" id="sevaCount">01 / 08</span>
+      <span class="big" id="sevaBig">Mangla</span>
+    </div>
+    <div>
+      <div class="steps rv" role="tablist" id="steps"></div>
+      <div class="step-panel" id="stepPanel" role="tabpanel" aria-live="polite"></div>
+      <div class="seva-nav"><button id="prevS" aria-label="Previous darshan">←</button><button id="nextS" aria-label="Next darshan">→</button></div>
+      <p class="seva-note">Darshan timings of the haveli will be shared once seva begins.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 05 UTSAV ================= -->
+<section class="section wrap dark" id="utsav">
+  <p class="kicker rv"><b>// 05</b> Utsav</p>
+  <div class="section-head">
+    <h2 class="h2 rv">A year<br>of <em>celebration.</em></h2>
+    <p class="rv d1">Through the year the haveli celebrates the leelas of the Lord and the appearance days of the acharyas — each season with its own shringar, bhog and kirtan.</p>
+  </div>
+  <div class="seasons">
+    <div class="season rv"><span class="mono">I · Magh — Chaitra</span><h3>Vasant</h3><p>The season of spring and colour, when the Lord plays with His devotees amid flowers and gulal.</p>
+      <ul><li>Vasant Panchami <span>Magh</span></li><li>Dol Utsav <span>Phalgun</span></li><li>Ram Navami <span>Chaitra</span></li></ul></div>
+    <div class="season rv d1"><span class="mono">II · Vaishakh — Ashadh</span><h3>Grishma</h3><p>The summer, when seva brings coolness to the Lord through chandan, flowers and water.</p>
+      <ul><li>Akshay Tritiya <span>Vaishakh</span></li><li>Shri Vallabhacharya Pragatya <span>Vaishakh</span></li><li>Snan Yatra <span>Jyeshtha</span></li><li>Rath Yatra <span>Ashadh</span></li></ul></div>
+    <div class="season rv d2"><span class="mono">III · Shravan — Bhadrapad</span><h3>Varsha</h3><p>The monsoon of Vraj — swings, rain-songs and the joyous celebration of the Lord's appearance.</p>
+      <ul><li>Hindola <span>Shravan</span></li><li>Pavitra Ekadashi <span>Shravan</span></li><li>Nandmahotsav <span>Bhadrapad</span></li><li>Radhashtami <span>Bhadrapad</span></li></ul></div>
+    <div class="season rv d3"><span class="mono">IV · Ashvin — Posh</span><h3>Sharad</h3><p>Moonlit nights of the raas, the festival of lights and the abundance of Annakut.</p>
+      <ul><li>Sharad Purnima <span>Ashvin</span></li><li>Diwali &amp; Annakut <span>Kartik</span></li><li>Prabodhini <span>Kartik</span></li><li>Shri Gusainji Pragatya <span>Posh</span></li></ul></div>
+  </div>
+</section>
+
+<!-- ================= CTA ================= -->
+<section class="cta wrap">
+  <p class="kicker rv"><b>// 06</b> Visit</p>
+  <h2 class="display rv" style="margin-top:2rem">The doors<br>open <span style="color:var(--accent)">soon.</span></h2>
+  <div class="cta-row">
+    <p class="rv d1">Darshan timings, the inauguration and utsav schedules will be announced here. Vaishnavs associated with the haveli can sign in to follow its seva.</p>
+    <div class="btns rv d2"><a href="/login?as=admin" class="btn btn-accent">Admin Login <span class="arr">→</span></a><a href="/login?as=vaishnav" class="btn btn-solid">Vaishnav Login <span class="arr">→</span></a><a href="#top" class="btn btn-ghost">Back to top <span class="arr">↑</span></a></div>
+  </div>
+</section>
+</main>
+
+<footer class="ftr">
+  <div class="ftr-grid">
+    <div><h4>Paneli Haveli</h4><p>A Pushtimarg haveli of the Fifth House at Moti Paneli, under the shelter of Go. Shri Pranaykumarji Maharaj and Go. Shri Vrajraykumarji Mahoday.</p></div>
+    <div><h4>Explore</h4><ul><li><a href="#haveli">01 Haveli</a></li><li><a href="#lineage">02 Lineage</a></li><li><a href="#principles">03 Principles</a></li><li><a href="#seva">04 Seva</a></li><li><a href="#utsav">05 Utsav</a></li></ul></div>
+    <div><h4>Location</h4><ul><li>Moti Paneli</li><li>Gujarat, India</li><li style="color:#9b968b">Contact details coming soon</li></ul></div>
+    <div><h4>Login</h4><ul><li><a href="/login?as=admin">Admin</a></li><li><a href="/login?as=vaishnav">Vaishnav</a></li></ul></div>
+  </div>
+  <div class="ftr-word" aria-hidden="true">Paneli <span>Haveli</span></div>
+  <div class="ftr-bot mono"><span>© <span id="yr">2026</span> Paneli Haveli</span><span>Shri Krishna Sharanam Mama</span><span>Jai Shri Krishna</span></div>
+</footer>
+
+<script src="/js/site.js"></script>
+<script type="module" src="/js/haveli3d.js"></script>
+</body>
+</html>
