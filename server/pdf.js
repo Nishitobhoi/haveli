@@ -1,4 +1,5 @@
 'use strict';
+const path = require('path');
 const PDFDocument = require('pdfkit');
 
 const INK = '#141311', MUTED = '#6b675f', LINE = '#d9d4c7', ACCENT = '#c8341b', ZEBRA = '#f6f3ec';
@@ -6,11 +7,47 @@ const inr = n => 'Rs. ' + Number(n || 0).toLocaleString('en-IN', { minimumFracti
 const amt = n => Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const dmy = d => d ? d.split('-').reverse().join('-') : '';
 
-function fit(doc, text, width) {
-  let t = String(text ?? '');
-  if (doc.widthOfString(t) <= width) return t;
-  while (t.length > 1 && doc.widthOfString(t + '…') > width) t = t.slice(0, -1);
-  return t + '…';
+// ---- mixed-script text
+// Helvetica has no Gujarati letters and Noto Sans Gujarati has no Latin letters or digits,
+// so text such as "રમેશભાઈ Patel" is split into runs and each run is printed in a font that has it.
+const FONT_DIR = path.join(__dirname, 'fonts');
+const GUJ = /[\u0A80-\u0AFF\u0964\u0965\u200C\u200D]/;
+const fontFor = (guj, bold) => guj ? (bold ? 'Guj-Bold' : 'Guj') : (bold ? 'Helvetica-Bold' : 'Helvetica');
+
+function runs(text) {
+  const out = [];
+  for (const ch of String(text ?? '')) {
+    const last = out[out.length - 1];
+    const guj = GUJ.test(ch) || (/\s/.test(ch) && last ? last.guj : false);   // spaces stay with the run they follow
+    if (last && last.guj === guj) last.t += ch; else out.push({ t: ch, guj });
+  }
+  return out;
+}
+
+// Width with the same fonts that will print the text (current font size).
+function mixedWidth(doc, text, bold) {
+  return runs(text).reduce((w, r) => w + doc.font(fontFor(r.guj, bold)).widthOfString(r.t), 0);
+}
+
+// Shorten to fit the width, cutting whole letters (so a Gujarati vowel sign is never split off).
+function fit(doc, text, width, bold = false) {
+  const t = String(text ?? '');
+  if (mixedWidth(doc, t, bold) <= width) return t;
+  const parts = [...new Intl.Segmenter('en', { granularity: 'grapheme' }).segment(t)].map(x => x.segment);
+  while (parts.length > 1 && mixedWidth(doc, parts.join('').trimEnd() + '…', bold) > width) parts.pop();
+  return parts.join('').trimEnd() + '…';
+}
+
+// Print one line of mixed text; all runs share one baseline so the two fonts line up.
+function mixedText(doc, text, x, y, { width, align = 'left', bold = false, size }) {
+  doc.fontSize(size);
+  const t = fit(doc, text, width, bold);
+  let cx = align === 'right' ? x + width - mixedWidth(doc, t, bold) : x;
+  const base = y + size * 0.78;
+  for (const r of runs(t)) {
+    doc.font(fontFor(r.guj, bold)).text(r.t, cx, base, { lineBreak: false, baseline: 'alphabetic' });
+    cx += doc.widthOfString(r.t);
+  }
 }
 
 /**
@@ -20,6 +57,8 @@ function fit(doc, text, width) {
 function monthlyStatementPdf(stream, { from, to, label, donations, expenses, generatedBy }) {
   const doc = new PDFDocument({ size: 'A4', layout: 'landscape', margin: 36, bufferPages: true,
     info: { Title: `Paneli Haveli — Statement ${label}`, Author: 'Paneli Haveli' } });
+  doc.registerFont('Guj', path.join(FONT_DIR, 'NotoSansGujarati-Regular.ttf'));
+  doc.registerFont('Guj-Bold', path.join(FONT_DIR, 'NotoSansGujarati-Bold.ttf'));
   doc.pipe(stream);
   const L = doc.page.margins.left, W = doc.page.width - L - doc.page.margins.right;
   const bottom = () => doc.page.height - doc.page.margins.bottom - 24;
@@ -64,7 +103,8 @@ function monthlyStatementPdf(stream, { from, to, label, donations, expenses, gen
     const x = L + i * tw;
     doc.rect(x, ty, tw - 6, 48).lineWidth(0.6).strokeColor(LINE).stroke();
     doc.font('Helvetica').fontSize(7).fillColor(MUTED).text(k, x + 10, ty + 10, { characterSpacing: 1 });
-    doc.font('Helvetica-Bold').fontSize(12).fillColor(i === 0 ? ACCENT : INK).text(fit(doc, v, tw - 26), x + 10, ty + 24, { lineBreak: false });
+    doc.fillColor(i === 0 ? ACCENT : INK);
+    mixedText(doc, v, x + 10, ty + 24, { width: tw - 26, bold: true, size: 12 });
   });
   doc.y = ty + 66;
 
@@ -95,11 +135,9 @@ function monthlyStatementPdf(stream, { from, to, label, donations, expenses, gen
       const y = doc.y;
       if (i % 2 === 1) doc.rect(L, y, W, rowH).fill(ZEBRA);
       let x = L;
-      doc.font('Helvetica').fontSize(8).fillColor(INK);
+      doc.fillColor(INK);
       cols.forEach(c => {
-        const v = c.v(r, i);
-        doc.font(c.bold ? 'Helvetica-Bold' : 'Helvetica');
-        doc.text(fit(doc, v, c.w - 10), x + 5, y + 5, { width: c.w - 10, align: c.align || 'left', lineBreak: false });
+        mixedText(doc, c.v(r, i), x + 5, y + 5, { width: c.w - 10, align: c.align, bold: c.bold, size: 8 });
         x += c.w;
       });
       doc.moveTo(L, y + rowH).lineTo(L + W, y + rowH).lineWidth(0.3).strokeColor(LINE).stroke();
@@ -112,6 +150,8 @@ function monthlyStatementPdf(stream, { from, to, label, donations, expenses, gen
       doc.font('Helvetica-Bold').fontSize(9).fillColor('#f2efe8').text(opts.totalLabel, L + 8, y + 6, { lineBreak: false });
       doc.text(opts.totalValue, L, y + 6, { width: W - 8, align: 'right', lineBreak: false });
       doc.y = y + 32;
+    } else {
+      doc.y += 22;   // breathing room before the next section's heading
     }
     doc.fillColor(INK);
   }
@@ -161,9 +201,9 @@ function monthlyStatementPdf(stream, { from, to, label, donations, expenses, gen
     const y = doc.page.height - 36 - 8;
     doc.page.margins.bottom = 0; // writing inside the bottom margin must not trigger a new page
     doc.moveTo(L, y - 6).lineTo(L + W, y - 6).lineWidth(0.4).strokeColor(LINE).stroke();
-    doc.font('Helvetica').fontSize(7).fillColor(MUTED)
-      .text(`Generated ${gen} IST by ${generatedBy}  ·  Computer-generated statement`, L, y, { lineBreak: false })
-      .text(`Page ${i + 1} of ${range.count}`, L, y, { width: W, align: 'right', lineBreak: false });
+    doc.fillColor(MUTED);
+    mixedText(doc, `Generated ${gen} IST by ${generatedBy}  ·  Computer-generated statement`, L, y, { width: W - 80, size: 7 });
+    doc.font('Helvetica').fontSize(7).text(`Page ${i + 1} of ${range.count}`, L, y, { width: W, align: 'right', lineBreak: false });
   }
   doc.end();
 }

@@ -40,6 +40,8 @@ cp .env.example .env      # then edit .env
 npm start                 # http://localhost:3000
 ```
 
+For local testing, set `NODE_ENV=development` in your local `.env`. With `production`, login cookies are marked secure, and some browsers (Safari) refuse them on `http://localhost`, so signing in fails. The live server must stay on `NODE_ENV=production`.
+
 On the first start (empty database) the server creates the first admin from `ADMIN_USERNAME` and `ADMIN_PASSWORD` in `.env`. If no password is set, it generates a random one and prints it once in the server log. Change it after the first login.
 
 ## Deploy on a VPS (Ubuntu)
@@ -74,6 +76,13 @@ server {
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 }
+```
+
+Enable the site and check the Nginx configuration:
+
+```bash
+sudo ln -s /etc/nginx/sites-available/paneli-haveli /etc/nginx/sites-enabled/
+sudo nginx -t && sudo systemctl reload nginx
 ```
 
 Enable HTTPS with `sudo apt install certbot python3-certbot-nginx && sudo certbot --nginx`. HTTPS is required in production, because login cookies are marked secure.

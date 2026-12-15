@@ -137,12 +137,22 @@ function seedAdmin() {
   const count = db.prepare('SELECT COUNT(*) AS c FROM users').get().c;
   if (count > 0) return;
   const username = process.env.ADMIN_USERNAME || 'admin';
-  // No password in the code: use ADMIN_PASSWORD from .env, or generate a random one and print it once.
-  const password = process.env.ADMIN_PASSWORD || require('crypto').randomBytes(9).toString('base64url');
+  const fromEnv = process.env.ADMIN_PASSWORD;
+  if (fromEnv && fromEnv.trim() === 'change-this-to-a-strong-password') {
+    console.error('\n  ERROR: ADMIN_PASSWORD in .env is still the example value "change-this-to-a-strong-password".');
+    console.error('  Set a real, strong password for the first admin in .env, then start the server again.\n');
+    process.exit(1);
+  }
+  // No password in the code: use ADMIN_PASSWORD from .env, or generate a random one.
+  const password = fromEnv || require('crypto').randomBytes(9).toString('base64url');
   db.prepare('INSERT INTO users (name, username, password_hash, role) VALUES (?,?,?,?)')
     .run('Administrator', username, bcrypt.hashSync(password, 12), 'admin');
-  console.log(`\n  First admin created -> username: ${username}  password: ${password}`);
-  console.log('  Log in and change this password from "My Account".\n');
+  if (fromEnv) {
+    console.log(`\n  First admin created -> username: ${username}  (password: the ADMIN_PASSWORD from .env)\n`);
+  } else {   // generated: this is the only time it is shown
+    console.log(`\n  First admin created -> username: ${username}  password: ${password}`);
+    console.log('  This password is shown only once. Log in and change it from "My Account".\n');
+  }
 }
 seedAdmin();
 

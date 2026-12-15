@@ -351,11 +351,12 @@ async function entryForm(editId, q = {}) {
     <div class="form-actions"><a class="btn btn-ghost" href="#/donations">Cancel</a>${editing ? '' : '<button class="btn btn-ghost" type="submit" data-again="1">Save &amp; add another</button>'}<button class="btn btn-accent" type="submit">${editing ? 'Save changes' : 'Save entry'}</button></div>
   </form>`;
   const form = $('#ef');
+  // Place and bank fields always follow the chosen account, so one vaishnav's details never stay on another's entry.
   const fillFromDonor = d => {
     for (const k of ['city', 'state', 'country', 'bank_name', 'account_holder', 'account_number', 'ifsc', 'swift', 'branch'])
-      if (d[k] && !form[k].value) form[k].value = d[k];
-    if (d.country) form.country.value = d.country;
+      form[k].value = d[k] || (k === 'country' ? 'India' : '');
   };
+  const clearDonorFields = () => fillFromDonor({});
   const renderWho = () => {
     const w = $('#who');
     if (editing) { w.innerHTML = `<div class="picked"><div><b>${esc(donor.full_name)}</b></div><span class="muted mono">Account #${donor.id}</span></div>`; return; }
@@ -365,8 +366,11 @@ async function entryForm(editId, q = {}) {
       : `<div class="fields"><label class="fld w2"><span>Full name of vaishnav <i>*</i></span><input class="inp" id="nd_full_name" placeholder="e.g. Rameshbhai Natvarlal Patel"></label>
           <label class="fld"><span>Phone</span><input class="inp" id="nd_phone"></label><label class="fld"><span>Email</span><input class="inp" id="nd_email" type="email"></label>
           <label class="fld w2"><span>Address</span><input class="inp" id="nd_address"></label></div><p class="muted" style="font-size:13px;margin-top:10px">A new account is created with the place and bank details entered below.</p>`}`;
-    $$('[data-m]', w).forEach(b => b.onclick = () => { mode = b.dataset.m; renderWho(); });
-    if ($('#chg', w)) $('#chg', w).onclick = () => { donor = null; renderWho(); };
+    $$('[data-m]', w).forEach(b => b.onclick = () => {
+      if (b.dataset.m === 'new' && donor) { donor = null; clearDonorFields(); }   // leaving a picked account
+      mode = b.dataset.m; renderWho();
+    });
+    if ($('#chg', w)) $('#chg', w).onclick = () => { donor = null; clearDonorFields(); renderWho(); };
     const s = $('#dsearch', w);
     if (s) {
       let t; s.focus();
